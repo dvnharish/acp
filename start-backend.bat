@@ -1,0 +1,6 @@
+@echo off
+echo Starting ACP Ecommerce POC Backend...
+echo.
+echo Compiling and running Spring Boot application...
+mvn clean compile spring-boot:run
+pause

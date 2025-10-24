@@ -1,0 +1,105 @@
+version: "1.0"
+name: "ecommerce_checkout_protocol"
+description: "Agentic Commerce Protocol for intelligent ecommerce checkout orchestration"
+
+intents:
+  - name: start_checkout
+    description: "Initiates the checkout process for a customer cart"
+    triggers:
+      - user_clicks_checkout
+      - api_checkout_request
+    conditions:
+      - cart_not_empty
+      - valid_shipping_address
+    actions:
+      - validate_cart
+      - calculate_totals
+      - create_payment_session
+      - redirect_to_payment
+    priority: 1
+    enabled: true
+
+  - name: payment_success
+    description: "Handles successful payment completion"
+    triggers:
+      - webhook_payment_success
+      - mock_payment_completion
+    conditions:
+      - payment_session_exists
+    actions:
+      - update_order_status
+      - send_confirmation_email
+      - update_inventory
+      - log_transaction
+    priority: 2
+    enabled: true
+
+  - name: payment_failure
+    description: "Handles failed payment attempts"
+    triggers:
+      - webhook_payment_failure
+      - payment_timeout
+    conditions:
+      - payment_session_exists
+    actions:
+      - log_failure_reason
+      - notify_customer
+      - preserve_cart_state
+      - suggest_alternative_payment
+    priority: 2
+    enabled: true
+
+  - name: order_fulfillment
+    description: "Manages order processing and fulfillment"
+    triggers:
+      - payment_confirmed
+      - manual_fulfillment_trigger
+    conditions:
+      - payment_session_exists
+    actions:
+      - allocate_inventory
+      - generate_shipping_label
+      - notify_warehouse
+      - update_order_status
+    priority: 3
+    enabled: true
+
+contexts:
+  checkout_session:
+    name: "checkout_session"
+    description: "Context for checkout process"
+    requiredFields:
+      - cart_items
+      - shipping_address
+      - customer_email
+    optionalFields:
+      - discount_code
+      - special_instructions
+      - preferred_payment_method
+    validationRule: "cart_items_not_empty_and_valid_email"
+
+  payment_session:
+    name: "payment_session"
+    description: "Context for payment processing"
+    requiredFields:
+      - payment_session_id
+      - order_id
+      - total_amount
+    optionalFields:
+      - payment_method
+      - transaction_id
+      - gateway_response
+    validationRule: "valid_payment_session_and_positive_amount"
+
+  order_context:
+    name: "order_context"
+    description: "Context for order management"
+    requiredFields:
+      - order_id
+      - customer_id
+      - order_status
+    optionalFields:
+      - tracking_number
+      - estimated_delivery
+      - fulfillment_center
+    validationRule: "valid_order_id_and_status"
