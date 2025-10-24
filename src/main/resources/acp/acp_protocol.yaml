@@ -19,6 +19,22 @@ intents:
     priority: 1
     enabled: true
 
+  - name: start_checkout_stripe_intelligent
+    description: "Initiates checkout using Stripe's intelligent agent-like features"
+    triggers:
+      - user_clicks_checkout_stripe
+      - api_checkout_request_stripe
+    conditions:
+      - cart_not_empty
+      - valid_shipping_address
+    actions:
+      - validate_cart
+      - calculate_totals
+      - stripe_intelligent_payment
+      - redirect_to_payment
+    priority: 1
+    enabled: true
+
   - name: payment_success
     description: "Handles successful payment completion"
     triggers:
